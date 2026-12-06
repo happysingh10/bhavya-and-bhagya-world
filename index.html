@@ -3,119 +3,69 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8f8ff">
+<meta name="description" content="Play Dino Jump Adventure in Bhavya and Bhagya World.">
 <title>Bhavya and Bhagya World - Dino Jump</title>
 
 <style>
 * { box-sizing: border-box; }
 
+html { min-height: 100%; }
+
 body {
     margin: 0;
     min-height: 100vh;
-    padding: 20px;
+    min-height: 100svh;
+    padding: clamp(10px, 3vw, 24px);
     display: flex;
     justify-content: center;
-    align-items: center;
-    background: linear-gradient(135deg,#dff7ff,#fff0d6);
-    font-family: Arial,sans-serif;
+    align-items: flex-start;
+    background: linear-gradient(135deg, #dff7ff, #fff0d6);
+    font-family: Arial, Helvetica, sans-serif;
+    color: #222;
 }
 
 .game-container {
-    width: 100%;
-    max-width: 950px;
-    padding: 22px;
+    width: min(100%, 950px);
+    margin: auto;
+    padding: clamp(12px, 2.5vw, 24px);
     text-align: center;
-    background: white;
+    background: #fff;
     border-radius: 24px;
     box-shadow: 0 12px 35px #0002;
 }
 
 .brand {
     color: #8046bb;
-    font-size: clamp(25px,5vw,40px);
+    font-size: clamp(23px, 5vw, 40px);
+    line-height: 1.15;
     font-weight: 900;
-    margin: 5px;
+    margin: 4px 0 8px;
 }
 
 .subtitle {
     color: #388e55;
-    font-size: 22px;
-    margin: 8px;
+    font-size: clamp(17px, 3vw, 25px);
+    margin: 8px 0 12px;
 }
 
 .scoreboard {
     display: flex;
     justify-content: center;
-    flex-wrap: wrap;
-    gap: 25px;
-    margin: 18px 0;
-    font-size: 18px;
-    font-weight: bold;
-}
-
-.game-area {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-    border: 4px solid #7acb9b;
-    border-radius: 16px;
-    background: #c9efff;
-}
-
-canvas {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-.overlay {
-    position: absolute;
-    inset: 0;
-    background: #ffffffd9;
-    display: flex;
-    justify-content: center;
     align-items: center;
-    flex-direction: column;
-    padding: 15px;
-}
-
-.overlay.hidden { display: none; }
-
-.overlay h2 {
-    color: #7440a5;
-    font-size: clamp(25px,5vw,38px);
-}
-
-.overlay p { color: #444; font-size: 17px; }
-
-.main-button {
-    background: linear-gradient(135deg,#9849d5,#6036b5);
-    color: white;
-    border: none;
-    border-radius: 40px;
-    padding: 15px 40px;
-    font-size: 21px;
+    flex-wrap: wrap;
+    gap: 8px clamp(12px, 3vw, 25px);
+    margin: 14px 0;
+    font-size: clamp(14px, 2.5vw, 19px);
     font-weight: bold;
-    cursor: pointer;
 }
 
-.main-button:hover { transform: scale(1.05); }
-
-.controls {
-    margin: 18px;
-    color: #555;
-    line-height: 1.8;
-}
-
-.footer {
-    color: #9563b5;
-    font-weight: bold;
-    font-size: 14px;
-}
+.scoreboard > div { white-space: nowrap; }
 
 .level-progress {
-    max-width: 400px;
-    margin: 12px auto;
+    width: min(100%, 400px);
+    margin: 10px auto 14px;
     background: #eee;
     border-radius: 20px;
     height: 10px;
@@ -125,43 +75,177 @@ canvas {
 #progressBar {
     width: 0%;
     height: 100%;
-    background: linear-gradient(90deg,#39bd79,#9c55df);
+    background: linear-gradient(90deg, #39bd79, #9c55df);
     transition: width .2s;
 }
 
-@media(max-width:500px) {
-    .game-container { padding: 10px; }
-    .scoreboard { gap: 12px; font-size: 14px; }
+.game-area {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border: 4px solid #7acb9b;
+    border-radius: 16px;
+    background: #c9efff;
+    line-height: 0;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 900 / 340;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: #ffffffdf;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: clamp(4px, 1.2vw, 10px);
+    padding: clamp(8px, 2vw, 18px);
+    line-height: 1.25;
+    overflow-y: auto;
+}
+
+.overlay.hidden { display: none; }
+
+.overlay h2 {
+    color: #7440a5;
+    font-size: clamp(19px, 4vw, 34px);
+    line-height: 1.1;
+    margin: 0;
+}
+
+.overlay p {
+    color: #444;
+    font-size: clamp(12px, 2.4vw, 18px);
+    margin: 0;
+}
+
+.main-button {
+    min-height: 46px;
+    min-width: 150px;
+    background: linear-gradient(135deg, #9849d5, #6036b5);
+    color: white;
+    border: 0;
+    border-radius: 40px;
+    padding: 11px 25px;
+    font-size: clamp(15px, 2.6vw, 20px);
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.main-button:hover { filter: brightness(1.07); }
+.main-button:active { transform: scale(.98); }
+
+.main-button:focus-visible {
+    outline: 3px solid #222;
+    outline-offset: 3px;
+}
+
+.controls {
+    margin: 14px 0;
+    color: #555;
+    line-height: 1.7;
+    font-size: clamp(13px, 2.2vw, 17px);
+}
+
+.footer {
+    color: #9563b5;
+    font-weight: bold;
+    font-size: clamp(12px, 2vw, 15px);
+    line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+    body { padding: 8px; }
+
+    .game-container {
+        padding: 12px 10px;
+        border-radius: 18px;
+    }
+
+    .brand { max-width: 100%; }
+
+    .scoreboard {
+        gap: 7px 12px;
+        margin: 10px 0;
+    }
+
+    .level-progress { margin: 8px auto 10px; }
+
+    .game-area {
+        border-width: 3px;
+        border-radius: 12px;
+    }
+
+    .controls { margin: 10px 0; }
+}
+
+@media (max-width: 360px) {
+    .overlay { gap: 3px; padding: 5px; }
+    .overlay h2 { font-size: 17px; }
+    .overlay p { font-size: 11px; }
+
+    .main-button {
+        min-height: 40px;
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+
+    .scoreboard {
+        font-size: 12px;
+        gap: 6px 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #progressBar { transition: none; }
 }
 </style>
 </head>
 
 <body>
 
-<div class="game-container">
+<main class="game-container">
 
     <div class="brand">🌈 Bhavya and Bhagya World 🌈</div>
     <div class="subtitle">🦖 Dino Jump Adventure</div>
 
-    <div class="scoreboard">
+    <section class="scoreboard" aria-label="Game statistics">
         <div>🏆 Score: <span id="score">0</span></div>
         <div>🥇 Best: <span id="best">0</span></div>
         <div>⭐ Level: <span id="level">1</span></div>
-    </div>
+    </section>
 
-    <div class="level-progress">
+    <div class="level-progress" aria-label="Progress to next level">
         <div id="progressBar"></div>
     </div>
 
-    <div class="game-area">
+    <section class="game-area" aria-label="Dino Jump game">
 
-        <canvas id="gameCanvas" width="900" height="340"></canvas>
+        <canvas
+            id="gameCanvas"
+            width="900"
+            height="340"
+            aria-label="Game screen. Tap to make the dinosaur jump."
+        ></canvas>
 
         <div class="overlay" id="startScreen">
             <h2>🦖 Let's Play!</h2>
             <p>Run, jump and explore the Dino World!</p>
             <p>Can you reach Level 10?</p>
-            <button class="main-button" id="startButton">
+
+            <button class="main-button" id="startButton" type="button">
                 START GAME 🚀
             </button>
         </div>
@@ -170,26 +254,28 @@ canvas {
             <h2>😢 Game Over!</h2>
             <p>Your score: <strong id="finalScore">0</strong></p>
             <p>You reached Level <strong id="finalLevel">1</strong></p>
-            <button class="main-button" id="restartButton">
+
+            <button class="main-button" id="restartButton" type="button">
                 PLAY AGAIN 🔄
             </button>
         </div>
 
-    </div>
+    </section>
 
     <div class="controls">
         ⌨️ SPACE or UP ARROW = JUMP<br>
         🖱️ Click the game screen to jump<br>
-        📱 Tap the screen to jump
+        📱 Tap the game screen to jump
     </div>
 
     <div class="footer">
         Made with ❤️ by Bhavya and Bhagya
     </div>
 
-</div>
+</main>
 
 <script>
+"use strict";
 
 // ======================================
 // 1. GAME ELEMENTS
@@ -216,6 +302,7 @@ const WIDTH = 900;
 const HEIGHT = 340;
 const GROUND = 275;
 
+
 // ======================================
 // 2. GAME VARIABLES
 // ======================================
@@ -226,26 +313,32 @@ let bestScore = 0;
 
 try {
     bestScore = Number(localStorage.getItem("bhavyaDinoBest")) || 0;
-} catch (e) {}
+} catch (error) {
+    bestScore = 0;
+}
 
 bestElement.textContent = bestScore;
 
 let gameRunning = false;
 let gameOver = false;
 
-let baseSpeed = 5;
-let speed = baseSpeed;
-
-let gravity = 0.65;
+let speed = 5;
+const gravity = 0.65;
 
 let lastTime = 0;
 let animationId = null;
 let elapsedTime = 0;
 
-// Scrolling scenery
 let groundOffset = 0;
 let hillOffset = 0;
 let cloudOffset = 0;
+
+let levelAnnouncement = 0;
+
+let obstacles = [];
+let obstacleTimer = 0;
+let nextObstacle = 1200;
+
 
 // ======================================
 // 3. DINOSAUR
@@ -260,16 +353,9 @@ const dino = {
     jumping: false
 };
 
-// ======================================
-// 4. OBSTACLES
-// ======================================
-
-let obstacles = [];
-let obstacleTimer = 0;
-let nextObstacle = 1200;
 
 // ======================================
-// 5. LEVEL SYSTEM
+// 4. LEVEL SYSTEM
 // ======================================
 
 function updateLevel() {
@@ -279,7 +365,7 @@ function updateLevel() {
 
     if (newLevel !== level) {
         level = newLevel;
-        showLevelMessage();
+        levelAnnouncement = 1300;
     }
 
     // Speed increases automatically with each level.
@@ -293,103 +379,93 @@ function updateLevel() {
     progressBar.style.width = progress + "%";
 }
 
-function showLevelMessage() {
-
-    levelAnnouncement = 1300;
-
-}
 
 // ======================================
-// 6. BACKGROUND CLOUDS
+// 5. BACKGROUND CLOUDS
 // ======================================
 
-function drawCloud(x,y) {
+function drawCloud(x, y) {
 
     ctx.fillStyle = "white";
 
     ctx.beginPath();
-    ctx.arc(x,y,20,0,Math.PI*2);
-    ctx.arc(x+25,y-10,25,0,Math.PI*2);
-    ctx.arc(x+50,y,20,0,Math.PI*2);
+    ctx.arc(x, y, 20, 0, Math.PI * 2);
+    ctx.arc(x + 25, y - 10, 25, 0, Math.PI * 2);
+    ctx.arc(x + 50, y, 20, 0, Math.PI * 2);
     ctx.fill();
 
 }
 
-// ======================================
-// 7. SCROLLING BACKGROUND
-// ======================================
 
-let levelAnnouncement = 0;
+// ======================================
+// 6. SCROLLING BACKGROUND
+// ======================================
 
 function drawBackground() {
 
     // Sky
-    const sky = ctx.createLinearGradient(0,0,0,HEIGHT);
-    sky.addColorStop(0,"#87CEEB");
-    sky.addColorStop(1,"#E7FAFF");
+    const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    sky.addColorStop(0, "#87CEEB");
+    sky.addColorStop(1, "#E7FAFF");
 
     ctx.fillStyle = sky;
-    ctx.fillRect(0,0,WIDTH,HEIGHT);
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
     // Sun
     ctx.fillStyle = "#FFD34D";
     ctx.beginPath();
-    ctx.arc(780,65,34,0,Math.PI*2);
+    ctx.arc(780, 65, 34, 0, Math.PI * 2);
     ctx.fill();
 
     // Clouds move slowly
-    const cloudSpacing = 320;
-
     for (let i = 0; i < 4; i++) {
-        let x = (i * cloudSpacing - cloudOffset + 1100) % 1100 - 100;
-        drawCloud(x,65 + (i%2)*35);
+        const x = (i * 320 - cloudOffset + 1100) % 1100 - 100;
+        drawCloud(x, 65 + (i % 2) * 35);
     }
 
-    // Background hills move slowly
+    // Background hills
     ctx.fillStyle = "#9BDD8C";
 
     for (let i = 0; i < 5; i++) {
-
-        let x = (i * 260 - hillOffset + 1300) % 1300 - 180;
+        const x = (i * 260 - hillOffset + 1300) % 1300 - 180;
 
         ctx.beginPath();
-        ctx.arc(x,305,130,Math.PI,0);
+        ctx.arc(x, 305, 130, Math.PI, 0);
         ctx.fill();
-
     }
 
     // Ground
     ctx.fillStyle = "#65B95A";
-    ctx.fillRect(0,GROUND,WIDTH,65);
+    ctx.fillRect(0, GROUND, WIDTH, 65);
 
     ctx.fillStyle = "#3D963D";
-    ctx.fillRect(0,GROUND,WIDTH,7);
+    ctx.fillRect(0, GROUND, WIDTH, 7);
 
     // Moving ground details
     ctx.fillStyle = "#D9F2B0";
 
     for (let i = 0; i < 20; i++) {
+        const x = (i * 65 - groundOffset + 1300) % 1300 - 100;
 
-        let x = (i * 65 - groundOffset + 1300) % 1300 - 100;
-
-        ctx.fillRect(x,295,20,3);
-        ctx.fillRect(x+25,315,12,3);
-
+        ctx.fillRect(x, 295, 20, 3);
+        ctx.fillRect(x + 25, 315, 12, 3);
     }
 
     // Background watermark
     ctx.save();
+
     ctx.globalAlpha = 0.12;
     ctx.fillStyle = "#7440A5";
     ctx.font = "bold 38px Arial";
     ctx.textAlign = "center";
-    ctx.fillText("Bhavya and Bhagya World",450,150);
-    ctx.restore();
+    ctx.fillText("Bhavya and Bhagya World", 450, 150);
 
+    ctx.restore();
 }
 
+
 // ======================================
-// 8. DRAW DINOSAUR WITH RUNNING ANIMATION
+// 7. DRAW DINOSAUR
 // ======================================
 
 function drawDino() {
@@ -399,59 +475,61 @@ function drawDino() {
 
     // Body
     ctx.fillStyle = "#269B55";
-    ctx.fillRect(x+5,y+20,37,32);
+    ctx.fillRect(x + 5, y + 20, 37, 32);
 
     // Head
-    ctx.fillRect(x+23,y,31,29);
+    ctx.fillRect(x + 23, y, 31, 29);
 
     // Tail
     ctx.beginPath();
-    ctx.moveTo(x+7,y+28);
-    ctx.lineTo(x-8,y+12);
-    ctx.lineTo(x+8,y+42);
+    ctx.moveTo(x + 7, y + 28);
+    ctx.lineTo(x - 8, y + 12);
+    ctx.lineTo(x + 8, y + 42);
     ctx.fill();
 
     // Eye
     ctx.fillStyle = "white";
-    ctx.fillRect(x+43,y+7,7,7);
+    ctx.fillRect(x + 43, y + 7, 7, 7);
 
     ctx.fillStyle = "#222";
-    ctx.fillRect(x+47,y+9,3,3);
+    ctx.fillRect(x + 47, y + 9, 3, 3);
 
     // Smile
     ctx.strokeStyle = "#124B2C";
     ctx.lineWidth = 2;
+
     ctx.beginPath();
-    ctx.moveTo(x+38,y+22);
-    ctx.lineTo(x+49,y+22);
+    ctx.moveTo(x + 38, y + 22);
+    ctx.lineTo(x + 49, y + 22);
     ctx.stroke();
 
-    // Running legs alternate continuously.
+    // Running legs
     ctx.fillStyle = "#167B3C";
 
     const runningStep = Math.floor(elapsedTime / 100) % 2;
 
     if (dino.jumping) {
 
-        ctx.fillRect(x+12,y+48,9,12);
-        ctx.fillRect(x+32,y+48,9,12);
+        ctx.fillRect(x + 12, y + 48, 9, 12);
+        ctx.fillRect(x + 32, y + 48, 9, 12);
 
     } else if (runningStep === 0) {
 
-        ctx.fillRect(x+12,y+48,9,12);
-        ctx.fillRect(x+32,y+48,9,5);
+        ctx.fillRect(x + 12, y + 48, 9, 12);
+        ctx.fillRect(x + 32, y + 48, 9, 5);
 
     } else {
 
-        ctx.fillRect(x+12,y+48,9,5);
-        ctx.fillRect(x+32,y+48,9,12);
+        ctx.fillRect(x + 12, y + 48, 9, 5);
+        ctx.fillRect(x + 32, y + 48, 9, 12);
 
     }
 
 }
 
+
 // ======================================
-// 9. CACTUS OBSTACLE
+// 8. CACTUS OBSTACLE
 // ======================================
 
 function drawCactus(obstacle) {
@@ -461,22 +539,24 @@ function drawCactus(obstacle) {
 
     ctx.fillStyle = "#138C43";
 
-    ctx.fillRect(x+10,y,18,45);
+    ctx.fillRect(x + 10, y, 18, 45);
 
-    ctx.fillRect(x,y+15,10,7);
-    ctx.fillRect(x,y+7,7,15);
+    ctx.fillRect(x, y + 15, 10, 7);
+    ctx.fillRect(x, y + 7, 7, 15);
 
-    ctx.fillRect(x+28,y+22,10,7);
-    ctx.fillRect(x+31,y+12,7,17);
+    ctx.fillRect(x + 28, y + 22, 10, 7);
+    ctx.fillRect(x + 31, y + 12, 7, 17);
 
     ctx.fillStyle = "#D8FFD8";
-    ctx.fillRect(x+15,y+7,3,5);
-    ctx.fillRect(x+23,y+20,3,5);
+
+    ctx.fillRect(x + 15, y + 7, 3, 5);
+    ctx.fillRect(x + 23, y + 20, 3, 5);
 
 }
 
+
 // ======================================
-// 10. DRAW LEVEL ANNOUNCEMENT
+// 9. LEVEL ANNOUNCEMENT
 // ======================================
 
 function drawLevelAnnouncement() {
@@ -489,7 +569,7 @@ function drawLevelAnnouncement() {
         ctx.font = "bold 36px Arial";
         ctx.textAlign = "center";
 
-        ctx.fillText("⭐ LEVEL " + level + "! ⭐",450,105);
+        ctx.fillText("⭐ LEVEL " + level + "! ⭐", 450, 105);
 
         ctx.restore();
 
@@ -497,25 +577,23 @@ function drawLevelAnnouncement() {
 
 }
 
+
 // ======================================
-// 11. JUMP
+// 10. JUMP
 // ======================================
 
 function jump() {
 
-    if (!gameRunning || gameOver) return;
+    if (!gameRunning || gameOver || dino.jumping) return;
 
-    if (!dino.jumping) {
-
-        dino.velocityY = -14;
-        dino.jumping = true;
-
-    }
+    dino.velocityY = -14;
+    dino.jumping = true;
 
 }
 
+
 // ======================================
-// 12. CREATE OBSTACLE
+// 11. CREATE OBSTACLE
 // ======================================
 
 function createObstacle() {
@@ -530,11 +608,12 @@ function createObstacle() {
 
 }
 
+
 // ======================================
-// 13. COLLISION DETECTION
+// 12. COLLISION DETECTION
 // ======================================
 
-function checkCollision(a,b) {
+function checkCollision(a, b) {
 
     const padding = 7;
 
@@ -547,15 +626,16 @@ function checkCollision(a,b) {
 
 }
 
+
 // ======================================
-// 14. UPDATE GAME
+// 13. UPDATE GAME
 // ======================================
 
 function updateGame(delta) {
 
     if (!gameRunning) return;
 
-    const dt = Math.min(delta,32) / 16.67;
+    const dt = Math.min(delta, 32) / 16.67;
 
     elapsedTime += delta;
 
@@ -579,7 +659,7 @@ function updateGame(delta) {
     // Obstacles spawn automatically.
     obstacleTimer += delta;
 
-    const spawnInterval = Math.max(850,1550-(level-1)*65);
+    const spawnInterval = Math.max(850, 1550 - (level - 1) * 65);
 
     if (obstacleTimer >= nextObstacle) {
 
@@ -587,13 +667,12 @@ function updateGame(delta) {
 
         obstacleTimer = 0;
 
-        // Reduce the waiting time at higher levels.
-        nextObstacle = spawnInterval + Math.random()*400;
+        nextObstacle = spawnInterval + Math.random() * 400;
 
     }
 
     // Move obstacles towards Dino.
-    obstacles.forEach(obstacle => {
+    for (const obstacle of obstacles) {
 
         obstacle.x -= speed * dt;
 
@@ -611,24 +690,26 @@ function updateGame(delta) {
         }
 
         // Check collision.
-        if (checkCollision(dino,obstacle)) {
+        if (checkCollision(dino, obstacle)) {
 
             endGame();
+            break;
 
         }
 
-    });
+    }
 
     // Remove old obstacles.
-    obstacles = obstacles.filter(o => o.x > -60);
+    obstacles = obstacles.filter(obstacle => obstacle.x > -60);
 
     // Level announcement timer.
-    levelAnnouncement = Math.max(0,levelAnnouncement-delta);
+    levelAnnouncement = Math.max(0, levelAnnouncement - delta);
 
 }
 
+
 // ======================================
-// 15. DRAW GAME
+// 14. DRAW GAME
 // ======================================
 
 function drawGame() {
@@ -643,8 +724,9 @@ function drawGame() {
 
 }
 
+
 // ======================================
-// 16. GAME LOOP
+// 15. GAME LOOP
 // ======================================
 
 function gameLoop(timestamp) {
@@ -653,7 +735,7 @@ function gameLoop(timestamp) {
 
     if (!lastTime) lastTime = timestamp;
 
-    const delta = timestamp-lastTime;
+    const delta = timestamp - lastTime;
 
     lastTime = timestamp;
 
@@ -662,21 +744,31 @@ function gameLoop(timestamp) {
     drawGame();
 
     if (gameRunning) {
+
         animationId = requestAnimationFrame(gameLoop);
+
+    } else {
+
+        animationId = null;
+
     }
 
 }
 
+
 // ======================================
-// 17. START GAME
+// 16. START GAME
 // ======================================
 
 function startGame() {
 
+    if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+    }
+
     score = 0;
     level = 1;
-
-    speed = baseSpeed;
+    speed = 5;
 
     obstacles = [];
 
@@ -691,7 +783,7 @@ function startGame() {
 
     levelAnnouncement = 0;
 
-    dino.y = GROUND-dino.height;
+    dino.y = GROUND - dino.height;
     dino.velocityY = 0;
     dino.jumping = false;
 
@@ -699,17 +791,15 @@ function startGame() {
     gameRunning = true;
 
     lastTime = 0;
+    animationId = null;
 
     scoreElement.textContent = "0";
     levelElement.textContent = "1";
+
     progressBar.style.width = "0%";
 
     startScreen.classList.add("hidden");
     gameOverScreen.classList.add("hidden");
-
-    if (animationId !== null) {
-        cancelAnimationFrame(animationId);
-    }
 
     drawGame();
 
@@ -717,11 +807,14 @@ function startGame() {
 
 }
 
+
 // ======================================
-// 18. GAME OVER
+// 17. GAME OVER
 // ======================================
 
 function endGame() {
+
+    if (!gameRunning) return;
 
     gameRunning = false;
     gameOver = true;
@@ -732,57 +825,107 @@ function endGame() {
     if (score > bestScore) {
 
         bestScore = score;
+
         bestElement.textContent = bestScore;
 
         try {
-            localStorage.setItem("bhavyaDinoBest",bestScore);
-        } catch(e) {}
+            localStorage.setItem("bhavyaDinoBest", String(bestScore));
+        } catch (error) {
+            // Game still works if browser storage is unavailable.
+        }
 
     }
+
+    if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+    }
+
+    animationId = null;
 
     gameOverScreen.classList.remove("hidden");
 
 }
 
-// ======================================
-// 19. BUTTON CONTROLS
-// ======================================
-
-startButton.addEventListener("click",startGame);
-restartButton.addEventListener("click",startGame);
 
 // ======================================
-// 20. KEYBOARD CONTROLS
+// 18. BUTTON CONTROLS
 // ======================================
 
-document.addEventListener("keydown",function(event) {
+startButton.addEventListener("click", startGame);
+restartButton.addEventListener("click", startGame);
+
+
+// ======================================
+// 19. KEYBOARD CONTROLS
+// ======================================
+
+document.addEventListener("keydown", event => {
 
     if (event.code === "Space" || event.code === "ArrowUp") {
+
+        if (
+            event.target instanceof HTMLElement &&
+            (event.target.tagName === "BUTTON" ||
+             event.target.tagName === "INPUT")
+        ) {
+            return;
+        }
 
         event.preventDefault();
 
         if (gameOver) {
-            startGame();
-            return;
-        }
 
-        jump();
+            startGame();
+
+        } else {
+
+            jump();
+
+        }
 
     }
 
 });
 
+
 // ======================================
-// 21. MOUSE AND TOUCH CONTROLS
+// 20. MOUSE AND TOUCH CONTROLS
 // ======================================
 
-canvas.addEventListener("pointerdown",function(event) {
+canvas.addEventListener("pointerdown", event => {
 
     event.preventDefault();
 
     jump();
 
 });
+
+
+// ======================================
+// 21. PAUSE WHEN TAB IS HIDDEN
+// ======================================
+
+document.addEventListener("visibilitychange", () => {
+
+    if (document.hidden) {
+
+        if (animationId !== null) {
+            cancelAnimationFrame(animationId);
+        }
+
+        animationId = null;
+        lastTime = 0;
+
+    } else if (gameRunning && animationId === null) {
+
+        lastTime = 0;
+
+        animationId = requestAnimationFrame(gameLoop);
+
+    }
+
+});
+
 
 // ======================================
 // 22. INITIAL SCREEN
