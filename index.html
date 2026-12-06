@@ -1,0 +1,796 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhavya and Bhagya World - Dino Jump</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg,#dff7ff,#fff0d6);
+    font-family: Arial,sans-serif;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 950px;
+    padding: 22px;
+    text-align: center;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 12px 35px #0002;
+}
+
+.brand {
+    color: #8046bb;
+    font-size: clamp(25px,5vw,40px);
+    font-weight: 900;
+    margin: 5px;
+}
+
+.subtitle {
+    color: #388e55;
+    font-size: 22px;
+    margin: 8px;
+}
+
+.scoreboard {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin: 18px 0;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.game-area {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border: 4px solid #7acb9b;
+    border-radius: 16px;
+    background: #c9efff;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: #ffffffd9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 15px;
+}
+
+.overlay.hidden { display: none; }
+
+.overlay h2 {
+    color: #7440a5;
+    font-size: clamp(25px,5vw,38px);
+}
+
+.overlay p { color: #444; font-size: 17px; }
+
+.main-button {
+    background: linear-gradient(135deg,#9849d5,#6036b5);
+    color: white;
+    border: none;
+    border-radius: 40px;
+    padding: 15px 40px;
+    font-size: 21px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.main-button:hover { transform: scale(1.05); }
+
+.controls {
+    margin: 18px;
+    color: #555;
+    line-height: 1.8;
+}
+
+.footer {
+    color: #9563b5;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.level-progress {
+    max-width: 400px;
+    margin: 12px auto;
+    background: #eee;
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+}
+
+#progressBar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg,#39bd79,#9c55df);
+    transition: width .2s;
+}
+
+@media(max-width:500px) {
+    .game-container { padding: 10px; }
+    .scoreboard { gap: 12px; font-size: 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <div class="brand">🌈 Bhavya and Bhagya World 🌈</div>
+    <div class="subtitle">🦖 Dino Jump Adventure</div>
+
+    <div class="scoreboard">
+        <div>🏆 Score: <span id="score">0</span></div>
+        <div>🥇 Best: <span id="best">0</span></div>
+        <div>⭐ Level: <span id="level">1</span></div>
+    </div>
+
+    <div class="level-progress">
+        <div id="progressBar"></div>
+    </div>
+
+    <div class="game-area">
+
+        <canvas id="gameCanvas" width="900" height="340"></canvas>
+
+        <div class="overlay" id="startScreen">
+            <h2>🦖 Let's Play!</h2>
+            <p>Run, jump and explore the Dino World!</p>
+            <p>Can you reach Level 10?</p>
+            <button class="main-button" id="startButton">
+                START GAME 🚀
+            </button>
+        </div>
+
+        <div class="overlay hidden" id="gameOverScreen">
+            <h2>😢 Game Over!</h2>
+            <p>Your score: <strong id="finalScore">0</strong></p>
+            <p>You reached Level <strong id="finalLevel">1</strong></p>
+            <button class="main-button" id="restartButton">
+                PLAY AGAIN 🔄
+            </button>
+        </div>
+
+    </div>
+
+    <div class="controls">
+        ⌨️ SPACE or UP ARROW = JUMP<br>
+        🖱️ Click the game screen to jump<br>
+        📱 Tap the screen to jump
+    </div>
+
+    <div class="footer">
+        Made with ❤️ by Bhavya and Bhagya
+    </div>
+
+</div>
+
+<script>
+
+// ======================================
+// 1. GAME ELEMENTS
+// ======================================
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const scoreElement = document.getElementById("score");
+const bestElement = document.getElementById("best");
+const levelElement = document.getElementById("level");
+const progressBar = document.getElementById("progressBar");
+
+const startScreen = document.getElementById("startScreen");
+const gameOverScreen = document.getElementById("gameOverScreen");
+
+const startButton = document.getElementById("startButton");
+const restartButton = document.getElementById("restartButton");
+
+const finalScoreElement = document.getElementById("finalScore");
+const finalLevelElement = document.getElementById("finalLevel");
+
+const WIDTH = 900;
+const HEIGHT = 340;
+const GROUND = 275;
+
+// ======================================
+// 2. GAME VARIABLES
+// ======================================
+
+let score = 0;
+let level = 1;
+let bestScore = 0;
+
+try {
+    bestScore = Number(localStorage.getItem("bhavyaDinoBest")) || 0;
+} catch (e) {}
+
+bestElement.textContent = bestScore;
+
+let gameRunning = false;
+let gameOver = false;
+
+let baseSpeed = 5;
+let speed = baseSpeed;
+
+let gravity = 0.65;
+
+let lastTime = 0;
+let animationId = null;
+let elapsedTime = 0;
+
+// Scrolling scenery
+let groundOffset = 0;
+let hillOffset = 0;
+let cloudOffset = 0;
+
+// ======================================
+// 3. DINOSAUR
+// ======================================
+
+const dino = {
+    x: 110,
+    y: GROUND - 60,
+    width: 55,
+    height: 60,
+    velocityY: 0,
+    jumping: false
+};
+
+// ======================================
+// 4. OBSTACLES
+// ======================================
+
+let obstacles = [];
+let obstacleTimer = 0;
+let nextObstacle = 1200;
+
+// ======================================
+// 5. LEVEL SYSTEM
+// ======================================
+
+function updateLevel() {
+
+    // Every 10 points unlocks a new level.
+    const newLevel = Math.floor(score / 10) + 1;
+
+    if (newLevel !== level) {
+        level = newLevel;
+        showLevelMessage();
+    }
+
+    // Speed increases automatically with each level.
+    speed = Math.min(5 + (level - 1) * 1.2, 15);
+
+    levelElement.textContent = level;
+
+    // Show progress towards next level.
+    const progress = (score % 10) * 10;
+
+    progressBar.style.width = progress + "%";
+}
+
+function showLevelMessage() {
+
+    levelAnnouncement = 1300;
+
+}
+
+// ======================================
+// 6. BACKGROUND CLOUDS
+// ======================================
+
+function drawCloud(x,y) {
+
+    ctx.fillStyle = "white";
+
+    ctx.beginPath();
+    ctx.arc(x,y,20,0,Math.PI*2);
+    ctx.arc(x+25,y-10,25,0,Math.PI*2);
+    ctx.arc(x+50,y,20,0,Math.PI*2);
+    ctx.fill();
+
+}
+
+// ======================================
+// 7. SCROLLING BACKGROUND
+// ======================================
+
+let levelAnnouncement = 0;
+
+function drawBackground() {
+
+    // Sky
+    const sky = ctx.createLinearGradient(0,0,0,HEIGHT);
+    sky.addColorStop(0,"#87CEEB");
+    sky.addColorStop(1,"#E7FAFF");
+
+    ctx.fillStyle = sky;
+    ctx.fillRect(0,0,WIDTH,HEIGHT);
+
+    // Sun
+    ctx.fillStyle = "#FFD34D";
+    ctx.beginPath();
+    ctx.arc(780,65,34,0,Math.PI*2);
+    ctx.fill();
+
+    // Clouds move slowly
+    const cloudSpacing = 320;
+
+    for (let i = 0; i < 4; i++) {
+        let x = (i * cloudSpacing - cloudOffset + 1100) % 1100 - 100;
+        drawCloud(x,65 + (i%2)*35);
+    }
+
+    // Background hills move slowly
+    ctx.fillStyle = "#9BDD8C";
+
+    for (let i = 0; i < 5; i++) {
+
+        let x = (i * 260 - hillOffset + 1300) % 1300 - 180;
+
+        ctx.beginPath();
+        ctx.arc(x,305,130,Math.PI,0);
+        ctx.fill();
+
+    }
+
+    // Ground
+    ctx.fillStyle = "#65B95A";
+    ctx.fillRect(0,GROUND,WIDTH,65);
+
+    ctx.fillStyle = "#3D963D";
+    ctx.fillRect(0,GROUND,WIDTH,7);
+
+    // Moving ground details
+    ctx.fillStyle = "#D9F2B0";
+
+    for (let i = 0; i < 20; i++) {
+
+        let x = (i * 65 - groundOffset + 1300) % 1300 - 100;
+
+        ctx.fillRect(x,295,20,3);
+        ctx.fillRect(x+25,315,12,3);
+
+    }
+
+    // Background watermark
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = "#7440A5";
+    ctx.font = "bold 38px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("Bhavya and Bhagya World",450,150);
+    ctx.restore();
+
+}
+
+// ======================================
+// 8. DRAW DINOSAUR WITH RUNNING ANIMATION
+// ======================================
+
+function drawDino() {
+
+    const x = dino.x;
+    const y = dino.y;
+
+    // Body
+    ctx.fillStyle = "#269B55";
+    ctx.fillRect(x+5,y+20,37,32);
+
+    // Head
+    ctx.fillRect(x+23,y,31,29);
+
+    // Tail
+    ctx.beginPath();
+    ctx.moveTo(x+7,y+28);
+    ctx.lineTo(x-8,y+12);
+    ctx.lineTo(x+8,y+42);
+    ctx.fill();
+
+    // Eye
+    ctx.fillStyle = "white";
+    ctx.fillRect(x+43,y+7,7,7);
+
+    ctx.fillStyle = "#222";
+    ctx.fillRect(x+47,y+9,3,3);
+
+    // Smile
+    ctx.strokeStyle = "#124B2C";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x+38,y+22);
+    ctx.lineTo(x+49,y+22);
+    ctx.stroke();
+
+    // Running legs alternate continuously.
+    ctx.fillStyle = "#167B3C";
+
+    const runningStep = Math.floor(elapsedTime / 100) % 2;
+
+    if (dino.jumping) {
+
+        ctx.fillRect(x+12,y+48,9,12);
+        ctx.fillRect(x+32,y+48,9,12);
+
+    } else if (runningStep === 0) {
+
+        ctx.fillRect(x+12,y+48,9,12);
+        ctx.fillRect(x+32,y+48,9,5);
+
+    } else {
+
+        ctx.fillRect(x+12,y+48,9,5);
+        ctx.fillRect(x+32,y+48,9,12);
+
+    }
+
+}
+
+// ======================================
+// 9. CACTUS OBSTACLE
+// ======================================
+
+function drawCactus(obstacle) {
+
+    const x = obstacle.x;
+    const y = obstacle.y;
+
+    ctx.fillStyle = "#138C43";
+
+    ctx.fillRect(x+10,y,18,45);
+
+    ctx.fillRect(x,y+15,10,7);
+    ctx.fillRect(x,y+7,7,15);
+
+    ctx.fillRect(x+28,y+22,10,7);
+    ctx.fillRect(x+31,y+12,7,17);
+
+    ctx.fillStyle = "#D8FFD8";
+    ctx.fillRect(x+15,y+7,3,5);
+    ctx.fillRect(x+23,y+20,3,5);
+
+}
+
+// ======================================
+// 10. DRAW LEVEL ANNOUNCEMENT
+// ======================================
+
+function drawLevelAnnouncement() {
+
+    if (levelAnnouncement > 0) {
+
+        ctx.save();
+
+        ctx.fillStyle = "#713DB5";
+        ctx.font = "bold 36px Arial";
+        ctx.textAlign = "center";
+
+        ctx.fillText("⭐ LEVEL " + level + "! ⭐",450,105);
+
+        ctx.restore();
+
+    }
+
+}
+
+// ======================================
+// 11. JUMP
+// ======================================
+
+function jump() {
+
+    if (!gameRunning || gameOver) return;
+
+    if (!dino.jumping) {
+
+        dino.velocityY = -14;
+        dino.jumping = true;
+
+    }
+
+}
+
+// ======================================
+// 12. CREATE OBSTACLE
+// ======================================
+
+function createObstacle() {
+
+    obstacles.push({
+        x: WIDTH + 20,
+        y: GROUND - 45,
+        width: 38,
+        height: 45,
+        counted: false
+    });
+
+}
+
+// ======================================
+// 13. COLLISION DETECTION
+// ======================================
+
+function checkCollision(a,b) {
+
+    const padding = 7;
+
+    return (
+        a.x + padding < b.x + b.width - padding &&
+        a.x + a.width - padding > b.x + padding &&
+        a.y + padding < b.y + b.height &&
+        a.y + a.height > b.y + padding
+    );
+
+}
+
+// ======================================
+// 14. UPDATE GAME
+// ======================================
+
+function updateGame(delta) {
+
+    if (!gameRunning) return;
+
+    const dt = Math.min(delta,32) / 16.67;
+
+    elapsedTime += delta;
+
+    // Move the world continuously.
+    groundOffset += speed * dt;
+    hillOffset += speed * 0.25 * dt;
+    cloudOffset += speed * 0.12 * dt;
+
+    // Dinosaur jumping physics.
+    dino.y += dino.velocityY * dt;
+    dino.velocityY += gravity * dt;
+
+    if (dino.y >= GROUND - dino.height) {
+
+        dino.y = GROUND - dino.height;
+        dino.velocityY = 0;
+        dino.jumping = false;
+
+    }
+
+    // Obstacles spawn automatically.
+    obstacleTimer += delta;
+
+    const spawnInterval = Math.max(850,1550-(level-1)*65);
+
+    if (obstacleTimer >= nextObstacle) {
+
+        createObstacle();
+
+        obstacleTimer = 0;
+
+        // Reduce the waiting time at higher levels.
+        nextObstacle = spawnInterval + Math.random()*400;
+
+    }
+
+    // Move obstacles towards Dino.
+    obstacles.forEach(obstacle => {
+
+        obstacle.x -= speed * dt;
+
+        // Award one point for passing an obstacle.
+        if (!obstacle.counted && obstacle.x + obstacle.width < dino.x) {
+
+            obstacle.counted = true;
+
+            score++;
+
+            scoreElement.textContent = score;
+
+            updateLevel();
+
+        }
+
+        // Check collision.
+        if (checkCollision(dino,obstacle)) {
+
+            endGame();
+
+        }
+
+    });
+
+    // Remove old obstacles.
+    obstacles = obstacles.filter(o => o.x > -60);
+
+    // Level announcement timer.
+    levelAnnouncement = Math.max(0,levelAnnouncement-delta);
+
+}
+
+// ======================================
+// 15. DRAW GAME
+// ======================================
+
+function drawGame() {
+
+    drawBackground();
+
+    drawDino();
+
+    obstacles.forEach(drawCactus);
+
+    drawLevelAnnouncement();
+
+}
+
+// ======================================
+// 16. GAME LOOP
+// ======================================
+
+function gameLoop(timestamp) {
+
+    if (!gameRunning) return;
+
+    if (!lastTime) lastTime = timestamp;
+
+    const delta = timestamp-lastTime;
+
+    lastTime = timestamp;
+
+    updateGame(delta);
+
+    drawGame();
+
+    if (gameRunning) {
+        animationId = requestAnimationFrame(gameLoop);
+    }
+
+}
+
+// ======================================
+// 17. START GAME
+// ======================================
+
+function startGame() {
+
+    score = 0;
+    level = 1;
+
+    speed = baseSpeed;
+
+    obstacles = [];
+
+    obstacleTimer = 0;
+    nextObstacle = 1200;
+
+    elapsedTime = 0;
+
+    groundOffset = 0;
+    hillOffset = 0;
+    cloudOffset = 0;
+
+    levelAnnouncement = 0;
+
+    dino.y = GROUND-dino.height;
+    dino.velocityY = 0;
+    dino.jumping = false;
+
+    gameOver = false;
+    gameRunning = true;
+
+    lastTime = 0;
+
+    scoreElement.textContent = "0";
+    levelElement.textContent = "1";
+    progressBar.style.width = "0%";
+
+    startScreen.classList.add("hidden");
+    gameOverScreen.classList.add("hidden");
+
+    if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+    }
+
+    drawGame();
+
+    animationId = requestAnimationFrame(gameLoop);
+
+}
+
+// ======================================
+// 18. GAME OVER
+// ======================================
+
+function endGame() {
+
+    gameRunning = false;
+    gameOver = true;
+
+    finalScoreElement.textContent = score;
+    finalLevelElement.textContent = level;
+
+    if (score > bestScore) {
+
+        bestScore = score;
+        bestElement.textContent = bestScore;
+
+        try {
+            localStorage.setItem("bhavyaDinoBest",bestScore);
+        } catch(e) {}
+
+    }
+
+    gameOverScreen.classList.remove("hidden");
+
+}
+
+// ======================================
+// 19. BUTTON CONTROLS
+// ======================================
+
+startButton.addEventListener("click",startGame);
+restartButton.addEventListener("click",startGame);
+
+// ======================================
+// 20. KEYBOARD CONTROLS
+// ======================================
+
+document.addEventListener("keydown",function(event) {
+
+    if (event.code === "Space" || event.code === "ArrowUp") {
+
+        event.preventDefault();
+
+        if (gameOver) {
+            startGame();
+            return;
+        }
+
+        jump();
+
+    }
+
+});
+
+// ======================================
+// 21. MOUSE AND TOUCH CONTROLS
+// ======================================
+
+canvas.addEventListener("pointerdown",function(event) {
+
+    event.preventDefault();
+
+    jump();
+
+});
+
+// ======================================
+// 22. INITIAL SCREEN
+// ======================================
+
+drawGame();
+
+</script>
+
+</body>
+</html>
